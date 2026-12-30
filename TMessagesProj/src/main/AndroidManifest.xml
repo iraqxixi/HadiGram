@@ -118,6 +118,9 @@
     <!-- AyuGram: remove for release `usesCleartextTraffic` -->
     <application
         android:name=".ApplicationLoader"
+        android:label="@string/AppName"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:allowAudioPlaybackCapture="true"
         android:allowBackup="true"
         android:backupAgent=".BackupAgent"

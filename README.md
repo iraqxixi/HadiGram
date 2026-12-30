@@ -1,3 +1,13 @@
+# HadiGram
+
+Personal Telegram client by Hadi, based on [AyuGram4A](https://github.com/AyuGram/AyuGram4A)
+(which is based on [exteraGram](https://github.com/exteraSquad/exteraGram) with patches from
+[Telegraher](https://github.com/nikitasius/Telegraher)). Full credit to the original authors.
+Licensed under GPL-2.0, same as upstream. The proprietary AyuGram submodule is replaced by a
+clean-room implementation written from the public call sites. Original upstream README follows.
+
+---
+
 # AyuGram for Android
 
 ![AyuGram Logo](.github/AyuGram.png)

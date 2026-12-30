@@ -87,6 +87,19 @@ android {
     if (project.rootProject.file('API_KEYS').exists()) {
         localProperties.load(project.rootProject.file('API_KEYS').newDataInputStream())
     }
+    // HadiGram: fall back to environment (GitHub Actions secrets) and safe defaults
+    ['APP_ID', 'APP_HASH', 'MAPS_V2_API', 'SIGNING_KEY_PASSWORD', 'SIGNING_KEY_ALIAS', 'SIGNING_KEY_STORE_PASSWORD'].each { key ->
+        if (localProperties.getProperty(key) == null && System.getenv(key) != null) {
+            localProperties.setProperty(key, System.getenv(key))
+        }
+    }
+    if (localProperties.getProperty("APP_ID") == null) localProperties.setProperty("APP_ID", "0")
+    if (localProperties.getProperty("APP_HASH") == null) localProperties.setProperty("APP_HASH", '""')
+    if (localProperties.getProperty("MAPS_V2_API") == null) localProperties.setProperty("MAPS_V2_API", '""')
+    ['APP_HASH', 'MAPS_V2_API'].each { key ->
+        def v = localProperties.getProperty(key)
+        if (v != null && !v.startsWith('"')) localProperties.setProperty(key, '"' + v + '"')
+    }
 
     defaultConfig {
         minSdkVersion 21
@@ -138,7 +151,7 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("config/extera.jks")
+            storeFile file(System.getenv("SIGNING_KEYSTORE") ?: "config/extera.jks")
             storePassword localProperties.getProperty("SIGNING_KEY_STORE_PASSWORD")
             keyAlias localProperties.getProperty("SIGNING_KEY_ALIAS")
             keyPassword localProperties.getProperty("SIGNING_KEY_PASSWORD")
@@ -215,7 +228,7 @@ android {
             def formattedDate = date.format('ddMMyyyy')
             def abi = abis.get(variant.productFlavors.get(0).abiVersionCode)
 
-            outputFileName = "ayuGram-${buildType}${abi}-${formattedDate}.apk"
+            outputFileName = "HadiGram-${buildType}${abi}-${formattedDate}.apk"
             output.versionCodeOverride = defaultConfig.versionCode * (isPmBuild == "true" ? 100 : 10) + variant.productFlavors.get(0).abiVersionCode
         }
     }
@@ -234,5 +247,6 @@ configurations.implementation {
     exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
 }
 
-apply plugin: 'com.google.gms.google-services'
-apply plugin: 'com.google.firebase.crashlytics'
+// HadiGram: google-services disabled (no Firebase project; privacy)
+//apply plugin: 'com.google.gms.google-services'
+//apply plugin: 'com.google.firebase.crashlytics'
