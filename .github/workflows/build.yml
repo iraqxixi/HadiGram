@@ -5,7 +5,8 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
+    container: ubuntu:22.04
     timeout-minutes: 120
     env:
       APP_ID: ${{ secrets.APP_ID }}
@@ -15,6 +16,11 @@ jobs:
       SIGNING_KEY_STORE_PASSWORD: ${{ secrets.SIGNING_KEY_STORE_PASSWORD }}
       SIGNING_KEYSTORE: ${{ github.workspace }}/hadigram.jks
     steps:
+      - name: Install container basics
+        run: |
+          apt-get update
+          apt-get install -y git unzip curl ninja-build
+
       - uses: actions/checkout@v4
 
       - name: Set up JDK 17
@@ -30,8 +36,6 @@ jobs:
       - name: Install SDK packages
         run: |
           sdkmanager --install "platforms;android-33" "build-tools;33.0.1" "ndk;21.4.7075529" "cmake;3.10.2.4598140"
-          sudo apt-get update
-          sudo apt-get install -y ninja-build
 
       - name: Decode signing keystore
         env:
