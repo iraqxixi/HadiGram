@@ -362,12 +362,22 @@ public class ApplicationLoader extends Application {
     private static FirebaseCrashlytics firebaseCrashlytics;
 
     private void initFirebase() {
+        // HadiGram: no google-services.json / Firebase project, so there is no
+        // default FirebaseApp; getInstance() would throw IllegalStateException
+        // and crash the app on startup. Skip Firebase entirely; all consumers
+        // already null-check getFirebaseAnalytics()/getFirebaseCrashlytics().
         AndroidUtilities.runOnUIThread(() -> {
-            firebaseAnalytics = FirebaseAnalytics.getInstance(this);
-            firebaseCrashlytics = FirebaseCrashlytics.getInstance();
-            firebaseAnalytics.setAnalyticsCollectionEnabled(ExteraConfig.useGoogleAnalytics);
-            firebaseCrashlytics.setCrashlyticsCollectionEnabled(ExteraConfig.useGoogleCrashlytics);
-            CrashlyticsUtils.logEvents(applicationContext);
+            try {
+                firebaseAnalytics = FirebaseAnalytics.getInstance(this);
+                firebaseCrashlytics = FirebaseCrashlytics.getInstance();
+                firebaseAnalytics.setAnalyticsCollectionEnabled(ExteraConfig.useGoogleAnalytics);
+                firebaseCrashlytics.setCrashlyticsCollectionEnabled(ExteraConfig.useGoogleCrashlytics);
+                CrashlyticsUtils.logEvents(applicationContext);
+            } catch (Throwable e) {
+                firebaseAnalytics = null;
+                firebaseCrashlytics = null;
+                FileLog.e("HadiGram: Firebase unavailable, continuing without it", e);
+            }
         });
     }
 
