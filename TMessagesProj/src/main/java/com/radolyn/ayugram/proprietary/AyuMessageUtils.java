@@ -308,7 +308,7 @@ public class AyuMessageUtils {
                 if (photo.sizes.isEmpty() && !TextUtils.isEmpty(entity.mediaPath)) {
                     TLRPC.TL_photoSize size = new TLRPC.TL_photoSize();
                     size.type = "x";
-                    android.util.Pair<Integer, Integer> dim = AyuUtils.extractImageSizeFromFile(entity.mediaPath);
+                    androidx.core.util.Pair<Integer, Integer> dim = AyuUtils.extractImageSizeFromFile(entity.mediaPath);
                     if (dim != null) {
                         size.w = dim.first;
                         size.h = dim.second;
